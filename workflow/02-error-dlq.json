@@ -1,0 +1,297 @@
+{
+  "name": "CRM Lead Pipeline — 02 Error + DLQ",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "error-trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Format an n8n error-workflow payload into a log row + alert text.\nconst out = [];\nfor (const item of $input.all()) {\n  const e = item.json;\n  const workflow = e.workflow?.name ?? 'unknown workflow';\n  const node = e.execution?.lastNodeExecuted ?? 'unknown node';\n  const message = String(e.execution?.error?.message ?? 'unknown error').slice(0, 300);\n  out.push({ json: { error_row: { workflow, node, message, status: 'dead',\n      at: new Date().toISOString() },\n    alert_text: `:warning: CRM pipeline error in ${workflow} at ${node}: ${message}` } });\n}\nreturn out;"
+      },
+      "id": "format-error",
+      "name": "Format Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.airtable.com/v0/REPLACE_ME_BASE/Errors",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.dedupe_key }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({records:[{fields:$json.error_row}]}) }}"
+      },
+      "id": "log-error-(airtable)",
+      "name": "Log Error (Airtable)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Airtable token (REPLACE_ME)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.dedupe_key }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify({channel:'#ops-alerts',text:$('Format Error').item.json.alert_text}) }}"
+      },
+      "id": "slack-ops-alert",
+      "name": "Slack Ops Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Slack bot token (REPLACE_ME)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "dlq-replay-schedule",
+      "name": "DLQ Replay Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.airtable.com/v0/REPLACE_ME_BASE/DLQ?filterByFormula=%7Bstatus%7D%3D%27queued%27",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.dedupe_key }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "list-queued-dlq",
+      "name": "List Queued DLQ",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Airtable token (REPLACE_ME)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// DLQ replay planner: exponential backoff + deterministic jitter per row,\n// max 5 attempts, then 'dead' for a human. Mirrors the reference policy.\nconst rows = $input.all().flatMap(i => Array.isArray(i.json.records)\n  ? i.json.records.map(r => ({ record_id: r.id, ...(r.fields ?? {}) }))\n  : [i.json]);\nconst out = [];\nfor (const row of rows) {\n  const attempts = row.attempts ?? 0;\n  const ageMin = (Date.now() - Date.parse(row.queued_at ?? 0)) / 60000;\n  const waitMin = Math.min(60, 2 ** attempts) + ((row.dedupe_key ?? '').charCodeAt(0) % 3);\n  const action = attempts >= 5 ? 'dead' : ageMin >= waitMin ? 'replay' : 'wait';\n  out.push({ json: { ...row, replay_action: action, wait_minutes: waitMin } });\n}\nreturn out;"
+      },
+      "id": "replay-planner",
+      "name": "Replay Planner",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE_ME-n8n.example/webhook/lead-intake",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.dedupe_key }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={{ $json.lead_json }}"
+      },
+      "id": "replay-to-main-webhook",
+      "name": "Replay To Main Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Lead webhook secret (REPLACE_ME)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error": {
+      "main": [
+        [
+          {
+            "node": "Log Error (Airtable)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error (Airtable)": {
+      "main": [
+        [
+          {
+            "node": "Slack Ops Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DLQ Replay Schedule": {
+      "main": [
+        [
+          {
+            "node": "List Queued DLQ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Queued DLQ": {
+      "main": [
+        [
+          {
+            "node": "Replay Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replay Planner": {
+      "main": [
+        [
+          {
+            "node": "Replay To Main Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "UTC"
+  }
+}

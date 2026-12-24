@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="560" viewBox="0 0 1050 560">
+<rect width="1050" height="560" fill="rgb(13, 17, 23)"/>
+<text x="40" y="52" font-family="sans-serif" font-size="24" font-weight="bold" fill="rgb(230, 237, 243)">CRM Lead Pipeline — architecture (reference implementation, contract-tested)</text>
+<line x1="140" y1="132" x2="390" y2="132" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="390" cy="132" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="390" y1="132" x2="650" y2="132" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="650" cy="132" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="650" y1="132" x2="910" y2="132" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="910" cy="132" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="910" y1="132" x2="910" y2="292" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="910" cy="292" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="910" y1="132" x2="650" y2="292" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="650" cy="292" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="910" y1="292" x2="650" y2="292" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="650" cy="292" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="650" y1="292" x2="390" y2="292" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="390" cy="292" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="390" y1="292" x2="140" y2="292" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="140" cy="292" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="140" y1="292" x2="140" y2="452" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="140" cy="452" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="390" y1="292" x2="390" y2="452" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="390" cy="452" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="650" y1="132" x2="650" y2="452" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="650" cy="452" r="4" fill="rgb(139, 148, 158)"/>
+<line x1="140" y1="292" x2="910" y2="452" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<circle cx="910" cy="452" r="4" fill="rgb(139, 148, 158)"/>
+<rect x="40" y="90" width="200" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(88, 166, 255)" stroke-width="2"/>
+<text x="54" y="118" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">Lead intake</text>
+<text x="54" y="142" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">form / webhook / email</text>
+<text x="54" y="160" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">header-auth, idempotency</text>
+<rect x="290" y="90" width="200" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(88, 166, 255)" stroke-width="2"/>
+<text x="304" y="118" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">Validate + clean</text>
+<text x="304" y="142" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">email, intl phone,</text>
+<text x="304" y="160" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">anti-spam, injection-safe</text>
+<rect x="540" y="90" width="220" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(210, 153, 34)" stroke-width="2"/>
+<text x="554" y="118" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">Classify (LLM)</text>
+<text x="554" y="142" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">prompt + JSON schema</text>
+<text x="554" y="160" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">fallback if off-contract</text>
+<rect x="810" y="90" width="200" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(210, 153, 34)" stroke-width="2"/>
+<text x="824" y="118" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">Ambiguous?</text>
+<text x="824" y="142" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">confidence &lt; 0.70</text>
+<text x="824" y="160" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">-> human queue</text>
+<rect x="810" y="250" width="200" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(210, 153, 34)" stroke-width="2"/>
+<text x="824" y="278" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">Human queue</text>
+<text x="824" y="302" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">approve / edit / reject</text>
+<text x="824" y="320" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">Airtable-backed</text>
+<rect x="540" y="250" width="220" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(63, 185, 80)" stroke-width="2"/>
+<text x="554" y="278" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">Search before create</text>
+<text x="554" y="302" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">dedupe email -> phone</text>
+<text x="554" y="320" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">409 = update, never dup</text>
+<rect x="290" y="250" width="200" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(63, 185, 80)" stroke-width="2"/>
+<text x="304" y="278" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">HubSpot</text>
+<text x="304" y="302" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">contact + deal</text>
+<text x="304" y="320" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">retry, Retry-After</text>
+<rect x="40" y="250" width="200" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(63, 185, 80)" stroke-width="2"/>
+<text x="54" y="278" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">Airtable mirror</text>
+<text x="54" y="302" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">upsert on dedupe_key</text>
+<text x="54" y="320" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">ops-visible copy</text>
+<rect x="40" y="410" width="200" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(248, 81, 73)" stroke-width="2"/>
+<text x="54" y="438" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">Slack hot alert</text>
+<text x="54" y="462" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">score >= 75, new only</text>
+<text x="54" y="480" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">masked email</text>
+<rect x="290" y="410" width="200" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(248, 81, 73)" stroke-width="2"/>
+<text x="304" y="438" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">DLQ + replay</text>
+<text x="304" y="462" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">CRM failure -> queue</text>
+<text x="304" y="480" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">backoff, max attempts</text>
+<rect x="540" y="410" width="220" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<text x="554" y="438" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">Structured logs</text>
+<text x="554" y="462" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">JSON, correlation_id</text>
+<text x="554" y="480" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">PII redacted</text>
+<rect x="810" y="410" width="200" height="84" rx="10" fill="rgb(22, 27, 34)" stroke="rgb(139, 148, 158)" stroke-width="2"/>
+<text x="824" y="438" font-family="sans-serif" font-size="17" font-weight="bold" fill="rgb(230, 237, 243)">Daily report</text>
+<text x="824" y="462" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">outcome / tier / source</text>
+<text x="824" y="480" font-family="sans-serif" font-size="13" fill="rgb(139, 148, 158)">queue + DLQ depth</text>
+<text x="40" y="546" font-family="sans-serif" font-size="14" fill="rgb(139, 148, 158)">Every lead ends in one explicit outcome. Not live-tested.</text></svg>

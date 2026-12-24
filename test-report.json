@@ -1,0 +1,46 @@
+{
+  "total": 68,
+  "passed": 68,
+  "failed": 0,
+  "per_suite": {
+    "unit": {
+      "run": 32,
+      "passed": 32,
+      "failed": 0,
+      "errors": 0
+    },
+    "integration": {
+      "run": 17,
+      "passed": 17,
+      "failed": 0,
+      "errors": 0
+    },
+    "failure": {
+      "run": 16,
+      "passed": 16,
+      "failed": 0,
+      "errors": 0
+    },
+    "load": {
+      "run": 3,
+      "passed": 3,
+      "failed": 0,
+      "errors": 0
+    }
+  },
+  "elapsed_s": 6.64,
+  "load": {
+    "leads": 240,
+    "concurrency": 20,
+    "errors": 0,
+    "elapsed_s": 3.239,
+    "req_per_s": 74.1,
+    "p50_ms": 82.6,
+    "p95_ms": 1138.0,
+    "contacts": 240,
+    "deals": 240,
+    "records": 240
+  },
+  "python": "3.12.3",
+  "environment": "local mocks only (HubSpot/Airtable/Slack shapes); not live-tested"
+}
