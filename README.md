@@ -2,7 +2,9 @@
 
 ![Cover](docs/cover.png)
 
-**Motion preview:** see this project's card on the [portfolio](https://mehdighaemi.github.io/#projects). Full narrated demo is being added.
+![Demo preview](docs/demo.gif)
+
+**▶ [Watch the CRM Lead Pipeline demo video](docs/demo.mp4)** · [Portfolio](https://mehdighaemi.github.io/#projects)
 
 **Every inbound lead ends in exactly one explicit outcome** — accepted,
 duplicate-updated, queued for a human, rejected with error codes, or in
