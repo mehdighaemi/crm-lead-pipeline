@@ -1,5 +1,9 @@
 # CRM Lead Pipeline — inbound leads into HubSpot + Airtable, without duplicates
 
+![Cover](docs/cover.png)
+
+**Motion preview:** see this project's card on the [portfolio](https://mehdighaemi.github.io/#projects). Full narrated demo is being added.
+
 **Every inbound lead ends in exactly one explicit outcome** — accepted,
 duplicate-updated, queued for a human, rejected with error codes, or in
 the DLQ for replay. Form/webhook/email leads are validated and cleaned,
